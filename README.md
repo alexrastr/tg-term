@@ -45,8 +45,9 @@ Variables:
 - `OWNER_ID` is required
 - `PROXY_URL` is optional; if empty, the bot uses a regular HTTP client without proxy
 - `APP_LANG` is optional; can be "ru"
-- `ALERT_SOUND` is optional; supported values: `terminal`, `pc-speaker`, `off`
+- `ALERT_SOUND` is optional; supported values: `terminal`, `pc-speaker`, `mp3`, `off`
   - on Linux, `pc-speaker` tries the `beep` utility first, then a direct console speaker ioctl; if neither is available, it falls back to the terminal bell
+  - `mp3` plays `alert.mp3` from the project working directory using `ffplay` (from FFmpeg), which must be available in `PATH`
 - `TELEGRAM_LOG_OUTPUT` is optional; supported values: `screen`, `file`
   - `screen` keeps Telegram bot runtime messages in the chat window as before
   - `file` writes Telegram bot runtime messages to `TELEGRAM_LOG_FILE`
