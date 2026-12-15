@@ -34,9 +34,12 @@ func OpenMessageStore(baseDir string) (*MessageStore, error) {
 		WithValueLogFileSize(16 << 20).
 		WithMemTableSize(4 << 20).
 		WithNumMemtables(2).
+		// Keep the value threshold below Badger's max batch size. Badger's
+		// default (1 MiB) is too high when using this small memtable setting.
+		WithValueThreshold(256 << 10).
 		WithBlockCacheSize(4 << 20).
 		WithIndexCacheSize(0).
-		WithNumCompactors(2)
+		WithNumCompactors(1)
 
 	db, err := badger.Open(opts)
 	if err != nil {
