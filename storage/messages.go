@@ -39,7 +39,7 @@ func OpenMessageStore(baseDir string) (*MessageStore, error) {
 		WithValueThreshold(256 << 10).
 		WithBlockCacheSize(4 << 20).
 		WithIndexCacheSize(0).
-		WithNumCompactors(1)
+		WithNumCompactors(2)
 
 	db, err := badger.Open(opts)
 	if err != nil {
