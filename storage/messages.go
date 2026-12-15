@@ -28,7 +28,17 @@ type MessageStore struct {
 
 func OpenMessageStore(baseDir string) (*MessageStore, error) {
 	dbPath := filepath.Join(baseDir, "messages")
-	db, err := badger.Open(badger.DefaultOptions(dbPath).WithLogger(nil))
+
+	opts := badger.DefaultOptions(dbPath).
+		WithLogger(nil).
+		WithValueLogFileSize(16 << 20).
+		WithMemTableSize(4 << 20).
+		WithNumMemtables(2).
+		WithBlockCacheSize(4 << 20).
+		WithIndexCacheSize(0).
+		WithNumCompactors(2)
+
+	db, err := badger.Open(opts)
 	if err != nil {
 		return nil, fmt.Errorf("open badger db: %w", err)
 	}
