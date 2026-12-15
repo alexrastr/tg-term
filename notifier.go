@@ -1,8 +1,10 @@
 package main
 
-import "strings"
-
-import "os/exec"
+import (
+	"os/exec"
+	"strings"
+	"sync"
+)
 
 type notifier interface {
 	Play()
@@ -28,14 +30,44 @@ func newNotifier(mode string) notifier {
 	case "pc-speaker", "pcspeaker", "speaker":
 		return newPCSpeakerNotifier()
 	case "mp3":
-		return mp3Notifier{}
+		return &mp3Notifier{}
 	default:
 		return terminalBellNotifier{}
 	}
 }
 
-type mp3Notifier struct{}
+type mp3Notifier struct {
+	mu   sync.Mutex
+	proc *exec.Cmd
+}
 
-func (mp3Notifier) Play() {
-	_ = exec.Command("ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", "alert.mp3").Start()
+func (n *mp3Notifier) Play() {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.proc != nil && n.proc.Process != nil {
+		return
+	}
+	proc := exec.Command("ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", "alert.mp3")
+	if err := proc.Start(); err != nil {
+		return
+	}
+	n.proc = proc
+	go func() {
+		_ = proc.Wait()
+		n.mu.Lock()
+		if n.proc == proc {
+			n.proc = nil
+		}
+		n.mu.Unlock()
+	}()
+}
+
+func (n *mp3Notifier) Stop() {
+	n.mu.Lock()
+	proc := n.proc
+	n.proc = nil
+	n.mu.Unlock()
+	if proc != nil && proc.Process != nil {
+		_ = proc.Process.Kill()
+	}
 }

@@ -356,6 +356,9 @@ func main() {
 			AddButtons([]string{"Enter"}).
 			SetDoneFunc(func(_ int, _ string) {
 				alarmActive.Store(false)
+				if stopper, ok := notifier.(interface{ Stop() }); ok {
+					stopper.Stop()
+				}
 				app.SetRoot(buildLayout(chatView, input), true).SetFocus(input)
 			})
 
